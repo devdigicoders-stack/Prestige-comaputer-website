@@ -109,6 +109,17 @@ export default function ProductCard({
     (product.tags && product.tags.includes('Gaming')) ||
     (product.name && product.name.toLowerCase().includes('gaming'))
 
+  // Offer price logic
+  const now = new Date()
+  const offerValid =
+    product.offerActive &&
+    product.offerPrice &&
+    product.offerValidTill &&
+    new Date(product.offerValidTill) > now
+  const displayPrice = offerValid ? product.offerPrice : product.price
+  const displayOriginal = offerValid ? product.price : (product.oldPrice || product.originalPrice)
+  const offerLabel = offerValid ? product.offerName : null
+
   const [isAdded, setIsAdded] = useState(false)
 
   const handleBuy = () => {
@@ -131,6 +142,10 @@ export default function ProductCard({
             {isOutOfStock ? (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#1f2937] text-white text-[10px] font-bold shadow-xs">
                 {isArabic ? 'غير متوفر' : 'Out of Stock'}
+              </span>
+            ) : offerLabel ? (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f59e0b] text-white text-[11px] font-bold leading-snug">
+                🏷️ {offerLabel}
               </span>
             ) : isPreOwned ? (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#047857] text-white text-[10.5px] font-bold shadow-xs">
@@ -239,11 +254,11 @@ export default function ProductCard({
           <div className="mt-2.5 pt-2 border-t border-[#f3f4f6] flex items-baseline justify-between gap-1 flex-wrap">
             <div className="flex items-baseline gap-1.5">
               <span className="text-[17px] font-extrabold text-[#dc1414]">
-                {formatCurrency(product.price, isArabic)}
+                {formatCurrency(displayPrice, isArabic)}
               </span>
-              {(product.oldPrice || product.originalPrice) && (
+              {displayOriginal && (
                 <span className="text-[11.5px] text-[#9ca3af] line-through font-normal">
-                  {formatCurrency(product.oldPrice || product.originalPrice, isArabic)}
+                  {formatCurrency(displayOriginal, isArabic)}
                 </span>
               )}
             </div>
